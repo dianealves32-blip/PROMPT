@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Catálogo de Conteúdo</title>
+<style>
+:root {
+    --sidebar-bg: #1d2327;
+    --sidebar-hover: #2271b1;
+    --accent: #2271b1;
+    --accent-dark: #135e96;
+    --bg: #ffe6ef;
+    --card-bg: #ffffff;
+    --border: #dcdcde;
+    --text: #1d2327;
+    --text-light: #646970;
+    --success: #00a32a;
+    --danger: #d63638;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+}
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 210px; background: var(--sidebar-bg); color: #f0f0f1; flex-shrink: 0; padding: 20px 0; }
+.sidebar h1 { font-size: 16px; font-weight: 600; color: #fff; padding: 0 16px 16px; margin: 0 0 10px; border-bottom: 1px solid #32373c; }
+.sidebar nav a, .sidebar nav button {
+    display: block; width: 100%; text-align: left; padding: 10px 16px; color: #c3c4c7;
+    text-decoration: none; font-size: 13px; background: none; border: none; cursor: pointer; font-family: inherit;
+}
+.sidebar nav a:hover, .sidebar nav a.ativo, .sidebar nav button:hover { background: var(--sidebar-hover); color: #fff; }
+.categorias-titulo { padding: 16px 16px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #8c8f94; }
+.categoria-item { display: flex; align-items: center; }
+.categoria-item a { flex: 1; }
+.categoria-item button {
+    width: auto; padding: 0 12px 0 0; color: #6b6f74; font-size: 15px; line-height: 1;
+}
+.categoria-item button:hover { color: #ff8fb3; background: none; }
+.nova-categoria { display: flex; padding: 10px 16px 4px; gap: 6px; }
+.nova-categoria input {
+    flex: 1; min-width: 0; padding: 6px 8px; border-radius: 3px; border: 1px solid #3c434a;
+    background: #2c3338; color: #fff; font-size: 12px; font-family: inherit;
+}
+.nova-categoria input::placeholder { color: #8c8f94; }
+.nova-categoria button {
+    width: auto; padding: 0 12px; background: var(--sidebar-hover); color: #fff; border-radius: 3px; font-size: 15px;
+}
+.nova-categoria button:hover { background: var(--accent-dark); }
+.sidebar-rodape { padding: 16px; border-top: 1px solid #32373c; margin-top: 16px; }
+.sidebar-rodape button { color: #8c8f94; font-size: 12px; padding: 6px 0; }
+.sidebar-rodape button:hover { color: #fff; background: none; }
+.conteudo { flex: 1; padding: 24px 32px; max-width: 1100px; }
+.topo-pagina { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.topo-pagina h2 { margin: 0; font-weight: 400; font-size: 23px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 3px; text-decoration: none; font-size: 13px; cursor: pointer; font-family: inherit; }
+.btn:hover { background: var(--accent-dark); }
+.btn-secundario { background: #f6f7f7; color: var(--text); border: 1px solid var(--border); }
+.btn-secundario:hover { background: #e9e9ea; }
+.btn-perigo { background: var(--danger); }
+.btn-perigo:hover { background: #a52a2a; }
+.busca-form { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.busca-form input[type="text"] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 3px; min-width: 220px; font-family: inherit; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card .tag { align-self: flex-start; background: #e5f1f8; color: var(--accent-dark); font-size: 11px; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: .03em; }
+.card h3 { margin: 0; font-size: 15px; }
+.card p { margin: 0; color: var(--text-light); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .card-acoes { margin-top: auto; display: flex; gap: 6px; padding-top: 8px; flex-wrap: wrap; }
+.card .card-acoes .btn { padding: 6px 10px; font-size: 12px; }
+.card-midia { width: 62%; max-width: 190px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 3px; background: #f0f0f1; display: block; margin: 0 auto; }
+.vazio { text-align: center; padding: 60px 20px; color: var(--text-light); }
+.form-box, .detalhe-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 24px; max-width: 700px; }
+.campo { margin-bottom: 16px; }
+.campo label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+.campo input[type="text"], .campo input[type="url"], .campo select, .campo textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 3px; font-family: inherit; font-size: 13px;
+}
+.campo textarea { resize: vertical; min-height: 90px; }
+.campo small { color: var(--text-light); }
+.bloco-copiar { position: relative; background: #f6f7f7; border: 1px solid var(--border); border-radius: 3px; padding: 12px; white-space: pre-wrap; font-size: 13px; margin-bottom: 4px; }
+.botao-copiar { background: none; border: 1px solid var(--border); border-radius: 3px; padding: 4px 10px; font-size: 12px; cursor: pointer; margin-bottom: 20px; font-family: inherit; }
+.botao-copiar:hover { background: #e9e9ea; }
+.aviso { background: #edfaef; border: 1px solid var(--success); color: #005a1c; padding: 10px 14px; border-radius: 3px; margin-bottom: 16px; font-size: 13px; }
+.escondido { display: none !important; }
+@media (max-width: 700px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .conteudo { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h1>📁 Meu Catálogo</h1>
+        <nav>
+            <a href="#" data-acao="todos" class="ativo">Todos os posts</a>
+            <a href="#" data-acao="novo">+ Novo post</a>
+            <div class="categorias-titulo">Categorias</div>
+            <div id="lista-categorias-menu"></div>
+        </nav>
+        <div class="sidebar-rodape">
+            <button id="btn-exportar">⬇ Exportar backup</button>
+            <button id="btn-importar">⬆ Importar backup</button>
+            <input type="file" id="input-importar" accept="application/json" class="escondido">
+        </div>
+    </aside>
+    <main class="conteudo" id="conteudo"></main>
+</div>
+
+<script>
+/* ===== Categorias (padrão inicial — depois podem ser editadas direto pela tela) ===== */
+const CATEGORIAS_PADRAO = ['Modelo em pé', 'Selfie', 'Casal', 'POV', 'Acessórios', 'Beleza', 'Imagens', 'Outros'];
+const CHAVE_CATEGORIAS = 'catalogo_categorias_v1';
+
+function carregarCategorias() {
+    try {
+        const salvas = JSON.parse(localStorage.getItem(CHAVE_CATEGORIAS));
+        if (Array.isArray(salvas) && salvas.length) return salvas;
+    } catch (e) { /* usa o padrão abaixo */ }
+    return CATEGORIAS_PADRAO;
+}
+function salvarCategorias(lista) {
+    localStorage.setItem(CHAVE_CATEGORIAS, JSON.stringify(lista));
+}
+function adicionarCategoria(nome) {
+    nome = nome.trim();
+    if (!nome) return;
+    const lista = carregarCategorias();
+    if (lista.some(c => c.toLowerCase() === nome.toLowerCase())) { alert('Essa categoria já existe.'); return; }
+    lista.push(nome);
+    salvarCategorias(lista);
+    montarMenuCategorias();
+}
+function removerCategoria(nome) {
+    if (!confirm(`Remover a categoria "${nome}"? Posts que já usam ela não serão apagados, só deixam de aparecer no filtro.`)) return;
+    const lista = carregarCategorias().filter(c => c !== nome);
+    salvarCategorias(lista);
+    if (estado.categoria === nome) { estado.categoria = ''; }
+    montarMenuCategorias();
+    if (estado.rota !== 'form') irParaLista();
+}
+
+/* ===== Armazenamento (IndexedDB do navegador — suporta vídeos, espaço bem maior que localStorage) ===== */
+const NOME_BANCO = 'catalogoDB';
+const NOME_LOJA = 'posts';
+
+function abrirBanco() {
+    return new Promise((resolve, reject) => {
+        const pedido = indexedDB.open(NOME_BANCO, 1);
+        pedido.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(NOME_LOJA)) {
+                db.createObjectStore(NOME_LOJA, { keyPath: 'id' });
+            }
+        };
+        pedido.onsuccess = () => resolve(pedido.result);
+        pedido.onerror = () => reject(pedido.error);
+    });
+}
+
+async function carregarPosts() {
+    const db = await abrirBanco();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(NOME_LOJA, 'readonly');
+        const pedido = tx.objectStore(NOME_LOJA).getAll();
+        pedido.onsuccess = () => resolve(pedido.result || []);
+        pedido.onerror = () => reject(pedido.error);
+    });
+}
+
+async function salvarPost(post) {
+    const db = await abrirBanco();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(NOME_LOJA, 'readwrite');
+        tx.objectStore(NOME_LOJA).put(post);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+async function excluirPostDB(id) {
+    const db = await abrirBanco();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(NOME_LOJA, 'readwrite');
+        tx.objectStore(NOME_LOJA).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+async function substituirTodosPosts(posts) {
+    const db = await abrirBanco();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(NOME_LOJA, 'readwrite');
+        const loja = tx.objectStore(NOME_LOJA);
+        loja.clear();
+        posts.forEach(p => loja.put(p));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+let estado = { categoria: '', busca: '', aviso: '' };
+
+/* ===== Menu lateral ===== */
+function montarMenuCategorias() {
+    const container = document.getElementById('lista-categorias-menu');
+    const categorias = carregarCategorias();
+    container.innerHTML = categorias.map(cat => `
+        <div class="categoria-item">
+            <a href="#" data-acao="filtro" data-categoria="${escaparHTML(cat)}">${escaparHTML(cat)}</a>
+            <button type="button" data-acao="remover-categoria" data-categoria="${escaparHTML(cat)}" title="Remover categoria">×</button>
+        </div>
+    `).join('') + `
+        <form id="form-nova-categoria" class="nova-categoria">
+            <input type="text" id="campo-nova-categoria" placeholder="Nova categoria...">
+            <button type="submit" title="Adicionar categoria">+</button>
+        </form>
+    `;
+    atualizarAtivo();
+}
+
+function atualizarAtivo() {
+    document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('ativo'));
+    if (estado.categoria === '') {
+        document.querySelector('[data-acao="todos"]').classList.add('ativo');
+    } else {
+        const el = document.querySelector(`a[data-categoria="${cssEscape(estado.categoria)}"]`);
+        if (el) el.classList.add('ativo');
+    }
+}
+function cssEscape(s) { return s.replace(/"/g, '\\"'); }
+
+/* ===== Utilidades ===== */
+function escaparHTML(str) {
+    const div = document.createElement('div');
+    div.innerText = str ?? '';
+    return div.innerHTML;
+}
+function escaparAtributo(str) {
+    return (str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+function copiarTexto(texto, botao) {
+    const restaurar = () => {
+        const original = botao.dataset.rotuloOriginal || botao.innerText;
+        botao.innerText = '✓ Copiado!';
+        setTimeout(() => { botao.innerText = original; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(restaurar).catch(() => copiarTextoFallback(texto, restaurar));
+    } else {
+        copiarTextoFallback(texto, restaurar);
+    }
+}
+function copiarTextoFallback(texto, aoTerminar) {
+    const area = document.createElement('textarea');
+    area.value = texto;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    try { document.execCommand('copy'); aoTerminar(); }
+    catch (e) { alert('Não foi possível copiar automaticamente. Selecione o texto manualmente.'); }
+    document.body.removeChild(area);
+}
+function gerarId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function ehVideo(nomeOuTipo) {
+    return /mp4|mov|webm|video/i.test(nomeOuTipo || '');
+}
+
+/* ===== Renderização: lista ===== */
+async function renderizarLista() {
+    const todosPosts = await carregarPosts();
+    const posts = todosPosts
+        .filter(p => estado.categoria === '' || p.categoria === estado.categoria)
+        .filter(p => {
+            if (estado.busca === '') return true;
+            const alvo = (p.titulo + ' ' + p.prompt + ' ' + p.legenda).toLowerCase();
+            return alvo.includes(estado.busca.toLowerCase());
+        })
+        .sort((a, b) => b.criadoEm - a.criadoEm);
+
+    const tituloPagina = estado.categoria || 'Todos os posts';
+
+    let avisoHtml = '';
+    if (estado.aviso) {
+        avisoHtml = `<div class="aviso">${escaparHTML(estado.aviso)}</div>`;
+        estado.aviso = '';
+    }
+
+    let cardsHtml;
+    if (posts.length === 0) {
+        cardsHtml = `
+            <div class="vazio">
+                <p>Nenhum post encontrado ainda.</p>
+                <a href="#" class="btn" data-acao="novo">Criar o primeiro post</a>
+            </div>`;
+    } else {
+        cardsHtml = `<div class="grid-cards">${posts.map(p => `
+            <div class="card">
+                ${p.midia ? (ehVideo(p.midiaTipo) ?
+                    `<video class="card-midia" src="${p.midia}" autoplay loop muted playsinline></video>` :
+                    `<img class="card-midia" src="${p.midia}" alt="">`) : ''}
+                <span class="tag">${escaparHTML(p.categoria)}</span>
+                <h3>${escaparHTML(p.titulo)}</h3>
+                <p>${escaparHTML(p.legenda || p.prompt || '')}</p>
+                <div class="card-acoes">
+                    <a href="#" class="btn btn-secundario" data-acao="ver" data-id="${p.id}">Ver</a>
+                    <a href="#" class="btn btn-secundario" data-acao="editar" data-id="${p.id}">Editar</a>
+                    ${p.prompt ? `<button type="button" class="btn btn-secundario" data-acao="copiar-prompt-card" data-prompt="${escaparAtributo(p.prompt)}" title="Copiar prompt">📋 Prompt</button>` : ''}
+                </div>
+            </div>
+        `).join('')}</div>`;
+    }
+
+    document.getElementById('conteudo').innerHTML = `
+        ${avisoHtml}
+        <div class="topo-pagina">
+            <h2>${escaparHTML(tituloPagina)} ${posts.length ? '(' + posts.length + ')' : ''}</h2>
+            <a href="#" class="btn" data-acao="novo">+ Novo post</a>
+        </div>
+        <form class="busca-form" id="form-busca">
+            <input type="text" id="campo-busca" placeholder="Buscar por título, prompt ou legenda..." value="${escaparHTML(estado.busca)}">
+            <button type="submit" class="btn btn-secundario">Buscar</button>
+            ${(estado.busca || estado.categoria) ? '<a href="#" class="btn btn-secundario" data-acao="todos">Limpar filtros</a>' : ''}
+        </form>
+        ${cardsHtml}
+    `;
+    document.title = tituloPagina + ' — Meu Catálogo de Conteúdo';
+}
+
+/* ===== Renderização: formulário (criar/editar) ===== */
+async function renderizarFormulario(id) {
+    const posts = await carregarPosts();
+    const post = id ? posts.find(p => p.id === id) : null;
+    const dados = post || { categoria: carregarCategorias()[0], titulo: '', prompt: '', legenda: '', linkVideo: '', midia: '', midiaTipo: '', notas: '' };
+
+    document.getElementById('conteudo').innerHTML = `
+        <div class="topo-pagina">
+            <h2>${post ? 'Editar post' : 'Novo post'}</h2>
+            <a href="#" class="btn btn-secundario" data-acao="todos">← Voltar</a>
+        </div>
+        <div class="form-box">
+            <form id="form-post">
+                <div class="campo">
+                    <label for="f-categoria">Categoria</label>
+                    <select id="f-categoria">
+                        ${carregarCategorias().map(c => `<option value="${escaparHTML(c)}" ${dados.categoria === c ? 'selected' : ''}>${escaparHTML(c)}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-titulo">Título</label>
+                    <input type="text" id="f-titulo" required value="${escaparHTML(dados.titulo)}" placeholder="Ex: Brincos letra M - vídeo 1">
+                </div>
+                <div class="campo">
+                    <label for="f-prompt">Prompt usado</label>
+                    <textarea id="f-prompt" placeholder="Cole aqui o prompt usado para gerar o vídeo/imagem...">${escaparHTML(dados.prompt)}</textarea>
+                </div>
+                <div class="campo">
+                    <label for="f-legenda">Legenda do post</label>
+                    <textarea id="f-legenda" placeholder="Legenda pronta para publicar...">${escaparHTML(dados.legenda)}</textarea>
+                </div>
+                <div class="campo">
+                    <label for="f-link">Link do resultado final (opcional)</label>
+                    <input type="url" id="f-link" value="${escaparHTML(dados.linkVideo)}" placeholder="https://...">
+                    <small>Recomendado para vídeos (Drive, Magnific, TikTok...) — arquivos grandes não devem ser enviados abaixo.</small>
+                </div>
+                <div class="campo">
+                    <label for="f-arquivo">Ou envie a foto/vídeo do resultado final</label>
+                    <input type="file" id="f-arquivo" accept="image/*,video/*">
+                    <small>${dados.midia ? 'Já existe um arquivo salvo. Enviar outro substitui o atual.' : 'Fica salvo aqui mesmo no navegador. Vídeos grandes podem demorar um pouco para carregar.'}</small>
+                </div>
+                <div class="campo">
+                    <label for="f-notas">Notas (opcional)</label>
+                    <textarea id="f-notas" placeholder="Qualquer observação extra...">${escaparHTML(dados.notas)}</textarea>
+                </div>
+                <button type="submit" class="btn">Salvar post</button>
+                ${post ? `<a href="#" class="btn btn-perigo" data-acao="excluir" data-id="${post.id}">Excluir</a>` : ''}
+            </form>
+        </div>
+    `;
+
+    document.getElementById('form-post').addEventListener('submit', function (e) {
+        e.preventDefault();
+        salvarFormulario(post ? post.id : null, dados.midia, dados.midiaTipo);
+    });
+}
+
+async function salvarFormulario(id, midiaAtual, midiaTipoAtual) {
+    const arquivoInput = document.getElementById('f-arquivo');
+    const arquivo = arquivoInput.files[0];
+    const botaoSalvar = document.querySelector('#form-post button[type="submit"]');
+
+    async function concluirSalvamento(midia, midiaTipo) {
+        const dados = {
+            categoria: document.getElementById('f-categoria').value,
+            titulo: document.getElementById('f-titulo').value.trim(),
+            prompt: document.getElementById('f-prompt').value.trim(),
+            legenda: document.getElementById('f-legenda').value.trim(),
+            linkVideo: document.getElementById('f-link').value.trim(),
+            notas: document.getElementById('f-notas').value.trim(),
+            midia: midia,
+            midiaTipo: midiaTipo,
+        };
+        if (!dados.titulo) { alert('O título é obrigatório.'); return; }
+
+        const registro = id
+            ? { id, criadoEm: (await carregarPosts()).find(p => p.id === id)?.criadoEm || Date.now(), ...dados }
+            : { id: gerarId(), criadoEm: Date.now(), ...dados };
+
+        await salvarPost(registro);
+        estado.aviso = 'Post salvo com sucesso.';
+        irParaLista();
+    }
+
+    if (arquivo) {
+        if (botaoSalvar) { botaoSalvar.disabled = true; botaoSalvar.innerText = 'Salvando...'; }
+        const leitor = new FileReader();
+        leitor.onload = () => concluirSalvamento(leitor.result, arquivo.type);
+        leitor.readAsDataURL(arquivo);
+    } else {
+        concluirSalvamento(midiaAtual, midiaTipoAtual);
+    }
+}
+
+/* ===== Renderização: detalhe (visualizar + copiar) ===== */
+async function renderizarDetalhe(id) {
+    const post = (await carregarPosts()).find(p => p.id === id);
+    if (!post) { irParaLista(); return; }
+
+    document.getElementById('conteudo').innerHTML = `
+        <div class="topo-pagina">
+            <h2>${escaparHTML(post.titulo)}</h2>
+            <div>
+                <a href="#" class="btn btn-secundario" data-acao="editar" data-id="${post.id}">Editar</a>
+                <a href="#" class="btn btn-secundario" data-acao="todos">← Voltar</a>
+            </div>
+        </div>
+        <div class="detalhe-box">
+            <span class="tag">${escaparHTML(post.categoria)}</span>
+            <p style="color:#646970;font-size:12px;">Criado em ${new Date(post.criadoEm).toLocaleString('pt-BR')}</p>
+            ${post.midia ? (ehVideo(post.midiaTipo) ?
+                `<video src="${post.midia}" controls style="width:100%;border-radius:4px;margin:12px 0;"></video>` :
+                `<img src="${post.midia}" style="width:100%;border-radius:4px;margin:12px 0;">`) : ''}
+            ${post.linkVideo ? `<p><strong>Link do resultado final:</strong> <a href="${escaparHTML(post.linkVideo)}" target="_blank" rel="noopener">${escaparHTML(post.linkVideo)}</a></p>` : ''}
+            ${post.prompt ? `
+                <label><strong>Prompt</strong></label>
+                <div class="bloco-copiar" id="texto-prompt">${escaparHTML(post.prompt)}</div>
+                <button class="botao-copiar" data-copiar="texto-prompt">Copiar prompt</button>` : ''}
+            ${post.legenda ? `
+                <label><strong>Legenda</strong></label>
+                <div class="bloco-copiar" id="texto-legenda">${escaparHTML(post.legenda)}</div>
+                <button class="botao-copiar" data-copiar="texto-legenda">Copiar legenda</button>` : ''}
+            ${post.notas ? `
+                <label><strong>Notas</strong></label>
+                <div class="bloco-copiar">${escaparHTML(post.notas).replace(/\n/g, '<br>')}</div>` : ''}
+        </div>
+    `;
+}
+
+/* ===== Navegação ===== */
+async function irParaLista() { estado.rota = 'lista'; await renderizarLista(); atualizarAtivo(); }
+async function irParaFormulario(id) { estado.rota = 'form'; await renderizarFormulario(id || null); }
+async function irParaDetalhe(id) { estado.rota = 'ver'; await renderizarDetalhe(id); }
+
+/* ===== Excluir ===== */
+async function excluirPost(id) {
+    if (!confirm('Tem certeza que deseja excluir este post?')) return;
+    await excluirPostDB(id);
+    estado.aviso = 'Post excluído com sucesso.';
+    irParaLista();
+}
+
+/* ===== Backup: exportar / importar (posts + categorias juntos) ===== */
+async function exportarBackup() {
+    const conteudo = {
+        posts: await carregarPosts(),
+        categorias: carregarCategorias(),
+    };
+    const dados = JSON.stringify(conteudo, null, 2);
+    const blob = new Blob([dados], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'backup-catalogo-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+function importarBackup(arquivo) {
+    const leitor = new FileReader();
+    leitor.onload = async () => {
+        try {
+            const dados = JSON.parse(leitor.result);
+            // Aceita tanto o formato novo ({posts, categorias}) quanto backups antigos (só um array de posts)
+            const posts = Array.isArray(dados) ? dados : dados.posts;
+            const categorias = Array.isArray(dados) ? null : dados.categorias;
+            if (!Array.isArray(posts)) throw new Error('formato inválido');
+            if (!confirm('Importar vai SUBSTITUIR todos os posts e categorias atuais por este backup. Continuar?')) return;
+            await substituirTodosPosts(posts);
+            if (Array.isArray(categorias) && categorias.length) salvarCategorias(categorias);
+            estado.aviso = 'Backup importado com sucesso.';
+            montarMenuCategorias();
+            irParaLista();
+        } catch (e) {
+            alert('Não foi possível ler este arquivo de backup.');
+        }
+    };
+    leitor.readAsText(arquivo);
+}
+
+/* ===== Eventos globais (delegação de clique) ===== */
+document.addEventListener('click', function (e) {
+    const alvo = e.target.closest('[data-acao]');
+    if (!alvo) return;
+    e.preventDefault();
+    const acao = alvo.dataset.acao;
+
+    if (acao === 'todos') { estado.categoria = ''; estado.busca = ''; irParaLista(); }
+    else if (acao === 'filtro') { estado.categoria = alvo.dataset.categoria; estado.busca = ''; irParaLista(); }
+    else if (acao === 'novo') { irParaFormulario(null); }
+    else if (acao === 'editar') { irParaFormulario(alvo.dataset.id); }
+    else if (acao === 'ver') { irParaDetalhe(alvo.dataset.id); }
+    else if (acao === 'excluir') { excluirPost(alvo.dataset.id); }
+    else if (acao === 'remover-categoria') { removerCategoria(alvo.dataset.categoria); }
+    else if (acao === 'copiar-prompt-card') {
+        copiarTexto(alvo.dataset.prompt || '', alvo);
+    }
+});
+
+document.addEventListener('submit', function (e) {
+    if (e.target.id === 'form-busca') {
+        e.preventDefault();
+        estado.busca = document.getElementById('campo-busca').value.trim();
+        renderizarLista();
+    }
+    if (e.target.id === 'form-nova-categoria') {
+        e.preventDefault();
+        const campo = document.getElementById('campo-nova-categoria');
+        adicionarCategoria(campo.value);
+        campo.value = '';
+    }
+});
+
+document.addEventListener('click', function (e) {
+    if (e.target.dataset.copiar) {
+        const texto = document.getElementById(e.target.dataset.copiar).innerText;
+        copiarTexto(texto, e.target);
+    }
+});
+
+document.getElementById('btn-exportar').addEventListener('click', exportarBackup);
+document.getElementById('btn-importar').addEventListener('click', () => document.getElementById('input-importar').click());
+document.getElementById('input-importar').addEventListener('change', function () {
+    if (this.files[0]) importarBackup(this.files[0]);
+    this.value = '';
+});
+
+/* ===== Inicialização ===== */
+montarMenuCategorias();
+irParaLista();
+</script>
+</body>
+</html>
